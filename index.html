@@ -24,6 +24,7 @@
     <button data-view="list">Issue register</button>
     <button data-view="map">Live map</button>
     <button data-view="dashboard">Dashboard</button>
+    <button data-view="about">About</button>
   </nav>
   <main id="main">
     <div id="notice" role="status" aria-live="polite"></div>
@@ -70,10 +71,17 @@
     <section id="list-view" class="view" hidden></section>
     <section id="map-view" class="view" hidden></section>
     <section id="dashboard-view" class="view" hidden></section>
+    <section id="about-view" class="view" hidden>
+      <div class="eyebrow">ABOUT</div>
+      <h1>About CivicLens</h1>
+      <div class="panel">
+        <h2>About this prototype</h2>
+        <p>AI can be wrong. Photos do not prove time or place. Data stays in this browser only.</p>
+      </div>
+    </section>
     <section id="detail-view" class="view" hidden></section>
   </main>
   <footer>
-    <p>AI can be wrong. Photos do not prove time or place. Data stays in this browser only.</p>
     <div id="data-actions" class="actions" hidden><button id="demo">Load demo data</button><button id="reset">Reset local data</button></div>
   </footer>
 </body>
