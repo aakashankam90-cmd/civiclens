@@ -6,6 +6,7 @@ import { chooseDuplicate } from './duplicates-ui.js';
 import { notice } from './dom.js';
 import { createViews } from './views.js';
 import { $ } from './dom.js';
+import { makeDemo } from './demo.js';
 
 let active = 'report', currentId = null;
 const views = createViews(navigate);
@@ -42,4 +43,17 @@ document.querySelectorAll('[data-view]').forEach(node => node.addEventListener('
 $('role').addEventListener('change', () => {
   if (active === 'detail') views.detail(currentId);
   notice('Demo role changed to ' + $('role').value + '.');
+});
+$('demo').addEventListener('click', () => {
+  try {
+    const all = storage.all();
+    if (all.some(r => r.sample)) { notice('Sample reports are already loaded.'); return; }
+    storage.save([...all, ...makeDemo()]);
+    navigate('dashboard'); notice('Loaded 12 clearly labelled sample reports.');
+  } catch (error) { notice(error.message, true); }
+});
+$('reset').addEventListener('click', () => {
+  if (!confirm('Delete all CivicLens reports in this browser? This cannot be undone.')) return;
+  try { storage.reset(); navigate('report'); notice('Local CivicLens data cleared.'); }
+  catch (error) { notice(error.message, true); }
 });

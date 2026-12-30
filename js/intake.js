@@ -73,6 +73,9 @@ export function initIntake(onSubmit, classify) {
   });
   $('report-form').addEventListener('submit', async e => {
     e.preventDefault();
+    const submit = $('report-form').querySelector('[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
     try {
       const result = await classify(photoData());
       const report = makeReport({
@@ -88,6 +91,7 @@ export function initIntake(onSubmit, classify) {
         if (map) map.setView(CONFIG.center, 13);
       }
     } catch (error) { notice(error.message, true); }
+    finally { submit.disabled = false; }
   });
   return { initMap, setPosition };
 }
