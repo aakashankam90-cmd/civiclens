@@ -104,7 +104,7 @@ export function initIntake(onSubmit, classify, isReady) {
       blurPoint.x = Math.max(0, Math.min(canvas.width-1, blurPoint.x+dx));
       blurPoint.y = Math.max(0, Math.min(canvas.height-1, blurPoint.y+dy));
       const ctx = preview.getContext('2d');
-      ctx.drawImage(canvas, 0, 0); ctx.strokeStyle = '#e22'; ctx.lineWidth = 3;
+      ctx.drawImage(canvas, 0, 0); ctx.strokeStyle = getComputedStyle(preview).getPropertyValue('--focus').trim(); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(blurPoint.x, blurPoint.y, 14, 0, Math.PI*2); ctx.stroke();
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault(); blurAt(canvas, blurPoint.x, blurPoint.y);
