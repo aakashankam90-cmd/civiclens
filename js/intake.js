@@ -1,11 +1,13 @@
 import { CONFIG, makeReport } from './config.js';
 import { storage } from './storage.js';
 import { loadPhoto, blurAt } from './photo.js';
-import { $, notice, el } from './dom.js';
+import { $, notice } from './dom.js';
 
 export function initIntake(onSubmit, classify) {
   let canvas = null, map = null, marker = null, photoVersion = 0;
   const preview = $('preview');
+  const photoData = () => canvas ? canvas.toDataURL('image/jpeg', 0.78) : '';
+  window.civicPhotoData = photoData;
   function setPosition(lat, lng) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
     $('lat').value = lat.toFixed(6); $('lng').value = lng.toFixed(6);
@@ -26,6 +28,7 @@ export function initIntake(onSubmit, classify) {
   function clearPhoto() {
     photoVersion++; canvas = null; preview.hidden = true;
     $('photo').value = ''; $('metadata').textContent = ''; $('clear-photo').hidden = true;
+    document.dispatchEvent(new Event('photo-edited'));
   }
   setPosition(...CONFIG.center);
   $('lat').addEventListener('change', () => setPosition(+$('lat').value, +$('lng').value));
@@ -56,6 +59,7 @@ export function initIntake(onSubmit, classify) {
     const r = preview.getBoundingClientRect();
     blurAt(canvas, (e.clientX-r.left)*canvas.width/r.width, (e.clientY-r.top)*canvas.height/r.height);
     preview.getContext('2d').drawImage(canvas, 0, 0);
+    document.dispatchEvent(new Event('photo-edited'));
   });
   $('clear-photo').addEventListener('click', clearPhoto);
   $('locate').addEventListener('click', () => {
@@ -70,15 +74,17 @@ export function initIntake(onSubmit, classify) {
   $('report-form').addEventListener('submit', async e => {
     e.preventDefault();
     try {
-      const result = await classify();
+      const result = await classify(photoData());
       const report = makeReport({
         ...result, lat: +$('lat').value, lng: +$('lng').value,
         description: $('description').value.trim(), ward: $('ward').value.trim(),
-        contact: $('contact').value.trim(), photoDataUrl: canvas ? canvas.toDataURL('image/jpeg', 0.78) : ''
+        contact: $('contact').value.trim(), photoDataUrl: photoData()
       });
       if (!report.description) throw new Error('Enter a description.');
       if (await onSubmit(report)) {
         $('report-form').reset(); clearPhoto(); setPosition(...CONFIG.center);
+        $('classification').replaceChildren();
+        $('description').dispatchEvent(new Event('input'));
         if (map) map.setView(CONFIG.center, 13);
       }
     } catch (error) { notice(error.message, true); }
