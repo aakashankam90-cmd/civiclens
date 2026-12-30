@@ -8,7 +8,7 @@ export function createIssueMap(container, reports, open) {
     container.replaceChildren(el('p', 'Map library unavailable. Check your connection. Coordinates remain available in ticket details.'));
     return null;
   }
-  const map = L.map(container).setView(CONFIG.center, 13);
+  const map = L.map(container).setView(window.civicLocation || CONFIG.center, window.civicLocation ? 16 : 13);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19
   }).addTo(map);
@@ -24,7 +24,12 @@ export function createIssueMap(container, reports, open) {
     L.marker([r.lat, r.lng], { icon, title: r.category + ', ' + r.status }).addTo(map).bindPopup(popup);
     bounds.push([r.lat, r.lng]);
   });
-  if (bounds.length) map.fitBounds(bounds, { padding: [30,30], maxZoom: 15 });
+  if (bounds.length && !window.civicLocation) map.fitBounds(bounds, { padding: [30,30], maxZoom: 15 });
+  let moved = false;
+  map.on('dragstart zoomstart', () => { moved = true; });
+  const onLocation = e => { if (!moved) map.setView(e.detail, 16); };
+  window.addEventListener('civic-location-ready', onLocation);
+  map.on('unload', () => window.removeEventListener('civic-location-ready', onLocation));
   return map;
 }
 export function mapLegend() {
