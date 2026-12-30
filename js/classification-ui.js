@@ -1,5 +1,5 @@
 import { CATEGORIES, SEVERITIES } from './config.js';
-import { classifyIssue } from './classifier.js';
+import { classifyIssue, photoMatchesDescription, photoValidationMessage } from './classifier.js';
 import { $, el, notice } from './dom.js';
 export function initClassification() {
   let current = null, version = 0;
@@ -16,6 +16,9 @@ export function initClassification() {
   async function suggest(photo) {
     const description = $('description').value.trim();
     if (!description) throw new Error('Enter a description first.');
+    if (photo && !photoMatchesDescription(window.civicPhotoAssessment, description)) {
+      throw new Error(photoValidationMessage + ' The photo appears to show a different issue category. Check the description or replace the photo.');
+    }
     if (current) return current;
     const token = ++version;
     box.replaceChildren(el('p', 'Classifying… This may take up to 15 seconds.'));

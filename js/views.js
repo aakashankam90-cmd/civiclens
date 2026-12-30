@@ -116,6 +116,9 @@ export function createViews(navigate) {
       el('p', 'Reports linked · ' + r.reportCount),
       el('p', 'Classification · ' + r.classifierSource + ' · ' + Math.round(r.confidence*100) + '%'));
     if (r.confidence < 0.55 && !r.reviewed) panel.append(el('p', 'Needs human review', 'overdue'));
+    if (['review', 'unverified'].includes(r.photoVerification)) {
+      panel.append(el('p', 'Photo relevance needs human review.', 'hint'));
+    }
     if (role === 'Ward Coordinator' && r.contact) panel.append(el('p', 'Private contact · ' + r.contact));
     if (['browser-camera-gps', 'device-camera-gps'].includes(r.photoCapture?.source)) {
       const c = r.photoCapture;
