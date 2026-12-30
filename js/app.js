@@ -4,6 +4,26 @@ import { storage } from './storage.js';
 import { findDuplicates, addDuplicate } from './domain.js';
 import { chooseDuplicate } from './duplicates-ui.js';
 import { notice } from './dom.js';
+import { createViews } from './views.js';
+import { $ } from './dom.js';
+
+let active = 'report', currentId = null;
+const views = createViews(navigate);
+function navigate(view, id = null) {
+  active = view; currentId = id;
+  document.querySelectorAll('.view').forEach(node => { node.hidden = node.id !== view + '-view'; });
+  document.querySelectorAll('[data-view]').forEach(node => {
+    if (node.dataset.view === view) node.setAttribute('aria-current', 'page');
+    else node.removeAttribute('aria-current');
+  });
+  notice();
+  if (view === 'list') views.list();
+  if (view === 'map') views.mapView();
+  if (view === 'dashboard') views.dashboard();
+  if (view === 'detail') views.detail(id);
+  if (view === 'report') intake.initMap();
+  window.scrollTo(0, 0);
+}
 
 const classification = initClassification();
 const intake = initIntake(async report => {
@@ -13,7 +33,13 @@ const intake = initIntake(async report => {
   if (match) addDuplicate(reports, report, match);
   else reports.push(report);
   storage.save(reports);
+  navigate('detail', match ? match.id : report.id);
   notice(match ? 'Report linked to the existing ticket.' : 'Report saved locally.');
   return true;
 }, classification.suggest);
 window.addEventListener('load', intake.initMap);
+document.querySelectorAll('[data-view]').forEach(node => node.addEventListener('click', () => navigate(node.dataset.view)));
+$('role').addEventListener('change', () => {
+  if (active === 'detail') views.detail(currentId);
+  notice('Demo role changed to ' + $('role').value + '.');
+});
