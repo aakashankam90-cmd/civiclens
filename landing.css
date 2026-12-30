@@ -238,3 +238,12 @@ input[type="file"]::file-selector-button { background: var(--tint); color: var(-
   .top .role { margin-left: auto; }
   #theme-toggle { padding: .45rem .65rem; font-size: .82rem; }
 }
+
+/* Keep accent text and navigation legible in both modes. */
+:root {
+  --hero-start: color-mix(in srgb, var(--primary) 22%, var(--on-accent));
+  --hero-end: color-mix(in srgb, var(--primary) 32%, var(--on-accent));
+}
+.landing-nav a:not(.nav-cta) { color: var(--text); }
+.landing-nav a:not(.nav-cta):hover { color: var(--tint-text); }
+.landing-hero a:focus-visible { outline-color: var(--accent); }
