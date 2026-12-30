@@ -45,15 +45,35 @@ export async function readExif(file) {
 }
 
 export async function loadPhoto(file) {
-  if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
+  if (file.type && !file.type.startsWith('image/')) throw new Error('Choose an image file.');
   const metadata = await readExif(file);
-  const bitmap = await createImageBitmap(file);
+  let image, release = () => {};
+  try {
+    if (!globalThis.createImageBitmap) throw new Error('Bitmap decoding unavailable');
+    image = await createImageBitmap(file);
+    release = () => image.close();
+  } catch {
+    // Some mobile camera formats can be decoded by an image element only.
+    const url = URL.createObjectURL(file);
+    release = () => URL.revokeObjectURL(url);
+    try {
+      image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('This photo format could not be opened.'));
+        image.src = url;
+      });
+    } catch (error) { release(); throw error; }
+  }
   const canvas = document.createElement('canvas');
-  const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  try {
+    const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
+    if (!width || !height) throw new Error('This photo has no usable dimensions.');
+    const scale = Math.min(1, 800 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  } finally { release(); }
   return { canvas, metadata };
 }
 
