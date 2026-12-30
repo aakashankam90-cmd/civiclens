@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CivicLens | Neighbourhood service desk</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=indigo-1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./styles.css?v=workspace-1">
-  <script src="./js/theme.js?v=teal-1"></script>
-  <link rel="stylesheet" href="./landing.css?v=teal-2">
+  <link rel="stylesheet" href="./styles.css?v=indigo-1">
+  <script src="./js/theme.js?v=indigo-1"></script>
+  <link rel="stylesheet" href="./landing.css?v=indigo-1">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="importmap">{"imports":{"./js/map.js":"./js/map.js?v=teal-1"}}</script>
+  <script type="importmap">{"imports":{"./js/map.js":"./js/map.js?v=indigo-1","./js/intake.js":"./js/intake.js?v=gps-1","./js/views.js":"./js/views.js?v=indigo-1"}}</script>
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
@@ -50,47 +50,21 @@
         </div>
         <figure class="landing-map" aria-label="Illustration of a civic issue map and a sample ticket">
           <div class="map-heading"><span><i></i> Civic map</span><small>Illustrative view</small></div>
-          <svg class="map-art" viewBox="0 0 540 340" role="img" aria-label="Illustrated neighbourhood map with three issue markers" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cbdac6" stroke-width="1"/></pattern>
-              <filter id="pin-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
-            </defs>
-            <rect width="540" height="340" fill="#e0ead8"/>
-            <rect width="540" height="340" fill="url(#map-grid)"/>
-            <path d="M405 0H540V340H467L443 287 457 231 422 181 436 117Z" fill="#b5d4cf"/>
-            <path d="M405 0 436 117 422 181 457 231 443 287 467 340" fill="none" stroke="#a4c5bd" stroke-width="4"/>
-            <g transform="rotate(-13 250 170)">
-              <g fill="#c8d9be" stroke="#b6cbae" stroke-width="1.5">
-                <rect x="-18" y="-22" width="99" height="73" rx="7"/><rect x="102" y="-22" width="87" height="73" rx="7"/><rect x="211" y="-22" width="85" height="73" rx="7"/><rect x="319" y="-22" width="85" height="73" rx="7"/>
-                <rect x="-18" y="76" width="99" height="70" rx="7"/><rect x="102" y="76" width="87" height="70" rx="7" fill="#b3d1a1"/><rect x="211" y="76" width="85" height="70" rx="7"/><rect x="319" y="76" width="85" height="70" rx="7"/>
-                <rect x="-18" y="171" width="99" height="75" rx="7"/><rect x="102" y="171" width="87" height="75" rx="7"/><rect x="211" y="171" width="85" height="75" rx="7"/><rect x="319" y="171" width="85" height="75" rx="7" fill="#b3d1a1"/>
-                <rect x="-18" y="271" width="99" height="75" rx="7"/><rect x="102" y="271" width="87" height="75" rx="7"/><rect x="211" y="271" width="85" height="75" rx="7"/><rect x="319" y="271" width="85" height="75" rx="7"/>
+          <svg class="map-art" viewBox="0 0 540 320" role="img" aria-label="Illustrative map with high, medium and low severity markers" xmlns="http://www.w3.org/2000/svg">
+            <rect class="map-land" width="540" height="320"/>
+            <g transform="rotate(-12 250 160)">
+              <g class="map-block">
+                <rect x="-25" y="-25" width="105" height="75" rx="8"/><rect x="104" y="-25" width="83" height="75" rx="8"/><rect x="211" y="-25" width="83" height="75" rx="8"/><rect x="318" y="-25" width="100" height="75" rx="8"/>
+                <rect x="-25" y="79" width="105" height="64" rx="8"/><rect x="104" y="79" width="83" height="64" rx="8" class="map-park"/><rect x="211" y="79" width="83" height="64" rx="8"/><rect x="318" y="79" width="100" height="64" rx="8"/>
+                <rect x="-25" y="173" width="105" height="67" rx="8"/><rect x="104" y="173" width="83" height="67" rx="8"/><rect x="211" y="173" width="83" height="67" rx="8"/><rect x="318" y="173" width="100" height="67" rx="8" class="map-park"/>
+                <rect x="-25" y="269" width="105" height="70" rx="8"/><rect x="104" y="269" width="83" height="70" rx="8"/><rect x="211" y="269" width="83" height="70" rx="8"/><rect x="318" y="269" width="100" height="70" rx="8"/>
               </g>
-              <g fill="none" stroke="#f8f5e9" stroke-width="17" stroke-linecap="round">
-                <path d="M-50 63H420M-50 158H420M-50 258H420M92 -45V360M200 -45V360M307 -45V360"/>
-              </g>
-              <g fill="none" stroke="#d1cbb7" stroke-width="1.5" stroke-dasharray="5 5">
-                <path d="M-50 63H420M-50 158H420M-50 258H420M92 -45V360M200 -45V360M307 -45V360"/>
-              </g>
-              <g fill="#adc3a4" stroke="#98b390" stroke-width="1">
-                <rect x="4" y="0" width="28" height="20" rx="2"/><rect x="40" y="8" width="25" height="27" rx="2"/>
-                <rect x="228" y="91" width="25" height="34" rx="2"/><rect x="261" y="94" width="22" height="20" rx="2"/>
-                <rect x="113" y="184" width="28" height="25" rx="2"/><rect x="148" y="211" width="27" height="23" rx="2"/>
-                <rect x="230" y="282" width="26" height="31" rx="2"/><rect x="265" y="289" width="20" height="26" rx="2"/>
-                <rect x="336" y="90" width="27" height="24" rx="2"/><rect x="369" y="105" width="22" height="29" rx="2"/>
-              </g>
-              <g fill="#82ad79">
-                <circle cx="119" cy="92" r="7"/><circle cx="142" cy="103" r="8"/><circle cx="168" cy="89" r="7"/><circle cx="126" cy="125" r="7"/><circle cx="171" cy="126" r="8"/>
-                <circle cx="337" cy="192" r="7"/><circle cx="362" cy="207" r="8"/><circle cx="384" cy="188" r="7"/><circle cx="342" cy="225" r="8"/><circle cx="383" cy="229" r="7"/>
-              </g>
+              <path class="map-road" d="M-45 64H445M-45 158H445M-45 254H445M92 -45V360M199 -45V360M306 -45V360"/>
+              <path class="map-centerline" d="M-45 64H445M-45 158H445M-45 254H445M92 -45V360M199 -45V360M306 -45V360"/>
             </g>
-            <g fill="#28483a" opacity=".19" filter="url(#pin-shadow)"><ellipse cx="175" cy="127" rx="13" ry="5"/><ellipse cx="328" cy="204" rx="13" ry="5"/><ellipse cx="91" cy="238" rx="11" ry="4"/></g>
-            <g stroke="#fffdf4" stroke-width="3">
-              <path d="M175 87c-12 0-21 9-21 21 0 15 21 29 21 29s21-14 21-29c0-12-9-21-21-21Z" fill="#d98042"/>
-              <path d="M328 164c-12 0-21 9-21 21 0 15 21 29 21 29s21-14 21-29c0-12-9-21-21-21Z" fill="#2e6c56"/>
-              <path d="M91 203c-10 0-18 8-18 18 0 13 18 25 18 25s18-12 18-25c0-10-8-18-18-18Z" fill="#e1ad54"/>
-            </g>
-            <g fill="#fffdf4"><circle cx="175" cy="108" r="6"/><circle cx="328" cy="185" r="6"/><circle cx="91" cy="221" r="5"/></g>
+            <g class="map-pin map-pin-high"><path d="M170 72a20 20 0 0 0-20 20c0 15 20 31 20 31s20-16 20-31a20 20 0 0 0-20-20Z"/><text class="map-pin-icon" x="170" y="99" text-anchor="middle">!</text></g>
+            <g class="map-pin map-pin-low"><path d="M337 142a20 20 0 0 0-20 20c0 15 20 31 20 31s20-16 20-31a20 20 0 0 0-20-20Z"/><text class="map-pin-icon" x="337" y="169" text-anchor="middle">↓</text></g>
+            <g class="map-pin map-pin-medium"><path d="M89 190a18 18 0 0 0-18 18c0 13 18 28 18 28s18-15 18-28a18 18 0 0 0-18-18Z"/><text class="map-pin-icon" x="89" y="215" text-anchor="middle">−</text></g>
           </svg>
           <figcaption class="map-ticket">
             <span class="ticket-symbol" aria-hidden="true">✓</span>
@@ -129,6 +103,8 @@
       <form id="report-form" class="panel">
         <h2><span class="step">01</span> Evidence</h2>
         <label>Issue photo <input id="photo" type="file" accept="image/*"></label>
+        <div class="camera-actions"><button id="gps-camera" type="button" class="primary">Capture GPS photo</button></div>
+        <p class="hint">Use the camera to capture a photo with a fresh GPS fix. Camera and location permission are requested when needed. Uploaded photos remain available as an alternative.</p>
         <p class="hint">Optional. Photos are resized and metadata is removed. Tap the preview to blur faces or licence plates. With a keyboard, focus the preview, use arrow keys and press Space to blur.</p>
         <canvas id="preview" hidden tabindex="0" aria-label="Photo preview. Use arrow keys to move the blur point and Space to blur."></canvas>
         <p id="metadata" class="hint"></p>
