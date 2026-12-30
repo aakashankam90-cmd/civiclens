@@ -29,6 +29,9 @@
   --status-resolved: #4338CA;
   --dark-text: var(--black);
   --pin-outline: var(--white);
+  --map-water: #3286A5;
+  --map-utility: #64748B;
+  --map-tile: #A8A29E;
   --hero-text: var(--cream);
   --hero-start: var(--wine);
   --hero-end: color-mix(in srgb, var(--wine) 45%, var(--black));
@@ -137,6 +140,25 @@ canvas { max-width: 100%; height: auto; border-radius: 10px; cursor: crosshair; 
 .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-bar a, .leaflet-control-attribution { background: var(--card); color: var(--text); }
 .leaflet-control-attribution a { color: var(--tint-text); }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem; margin: .85rem 0; }
+.map-feature-key {
+  margin: .85rem 0 1rem; padding: .85rem 1rem; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--card); color: var(--text);
+}
+.map-feature-key h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.map-feature-key ul { display: grid; gap: .45rem; list-style: none; padding: 0; margin: 0; }
+.map-feature-key li { display: flex; align-items: center; gap: .65rem; font-size: .88rem; }
+.map-key-symbol { position: relative; flex: 0 0 34px; height: 18px; border-radius: 4px; }
+.map-key-symbol.utility::before, .map-key-symbol.water::before {
+  content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 2px;
+}
+.map-key-symbol.utility::before { background: var(--map-utility); }
+.map-key-symbol.utility::after {
+  content: ""; position: absolute; top: 5px; left: 14px; width: 7px; height: 7px;
+  border: 1px solid var(--map-utility); background: var(--card);
+}
+.map-key-symbol.seam { background: var(--map-tile); }
+.map-key-symbol.seam::after { content: ""; position: absolute; left: 16px; top: 0; bottom: 0; width: 1px; background: var(--white); }
+.map-key-symbol.water::before { background: var(--map-water); height: 3px; }
 .badge {
   display: inline-block; padding: .25rem .65rem; border-radius: 999px;
   background: var(--subtle); color: var(--tint-text); font-size: .75rem; font-weight: 750; margin: .15rem .2rem .15rem 0;

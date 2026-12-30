@@ -6,11 +6,11 @@
   <title>CivicLens | Neighbourhood service desk</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=wine-1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="./styles.css?v=wine-1">
+  <link rel="stylesheet" href="./styles.css?v=map-key-1">
   <script src="./js/theme.js?v=indigo-1"></script>
   <link rel="stylesheet" href="./landing.css?v=wine-1">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="importmap">{"imports":{"./js/map.js":"./js/map.js?v=map-2","./js/intake.js":"./js/intake.js?v=gps-2","./js/views.js":"./js/views.js?v=map-2","./js/gps-camera.js":"./js/gps-camera.js?v=gps-5","./js/photo.js":"./js/photo.js?v=gps-3","./js/config.js":"./js/config.js?v=hyderabad-1","./js/demo.js":"./js/demo.js?v=hyderabad-1","./js/storage.js":"./js/storage.js?v=hyderabad-1"}}</script>
+  <script type="importmap">{"imports":{"./js/map.js":"./js/map.js?v=map-2","./js/intake.js":"./js/intake.js?v=gps-2","./js/views.js":"./js/views.js?v=map-key-1","./js/gps-camera.js":"./js/gps-camera.js?v=gps-5","./js/photo.js":"./js/photo.js?v=gps-3","./js/config.js":"./js/config.js?v=hyderabad-1","./js/demo.js":"./js/demo.js?v=hyderabad-1","./js/storage.js":"./js/storage.js?v=hyderabad-1"}}</script>
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
@@ -114,6 +114,14 @@
         <button type="button" id="locate">Use my location</button>
         <p class="hint">Click the map or drag the marker to adjust the position.</p>
         <div id="intake-map" class="map" aria-label="Select issue location"></div>
+        <section id="map-feature-key" class="map-feature-key" aria-label="Map feature guide">
+          <h3>Map feature guide</h3>
+          <ul>
+            <li><span class="map-key-symbol utility" aria-hidden="true"></span><span><strong>Grey lines with small squares</strong> — mapped power lines and utility poles.</span></li>
+            <li><span class="map-key-symbol seam" aria-hidden="true"></span><span><strong>Thin white vertical lines</strong> — possible map tile seams from browser rendering.</span></li>
+            <li><span class="map-key-symbol water" aria-hidden="true"></span><span><strong>Blue lines</strong> — waterways or drainage channels.</span></li>
+          </ul>
+        </section>
         <div class="grid">
           <label>Latitude <input id="lat" type="number" step="any" min="-90" max="90" required></label>
           <label>Longitude <input id="lng" type="number" step="any" min="-180" max="180" required></label>
