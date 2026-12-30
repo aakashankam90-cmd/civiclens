@@ -1,8 +1,8 @@
-import { CATEGORIES, SEVERITIES, STATUSES, DEPARTMENTS } from './config.js';
+import { CONFIG, CATEGORIES, SEVERITIES, STATUSES, DEPARTMENTS } from './config.js';
 import { slaState, transition, citizenResponse, mergeReports, unmergeReport, slaDue, historyEntry } from './domain.js';
 import { storage } from './storage.js';
 import { $, el, button, notice } from './dom.js';
-import { createIssueMap, mapLegend } from './map.js';
+import { createIssueMap, mapLegend, mapReports } from './map.js';
 import { getProfile } from './profiles.js';
 
 function selectField(label, values, selected) {
@@ -78,10 +78,27 @@ export function createViews(navigate) {
     if (map) { map.remove(); map = null; }
     const root = $('map-view'), container = el('div', '', 'map large');
     container.setAttribute('aria-label', 'Map of civic issues');
-    root.replaceChildren(title('GEOGRAPHIC VIEW', 'Live issue map', 'Select a marker to open its ticket.'), mapLegend(), container);
-    map = createIssueMap(container, storage.all(), open);
-    if (map) requestAnimationFrame(() => map?.invalidateSize());
+    const reports = storage.all(), located = mapReports(reports);
+    const unlocated = reports.filter(r => !r.duplicateOf).length - located.length;
+    const tools = el('div', '', 'actions');
+    tools.append(el('p', located.length + ' mapped ' + (located.length === 1 ? 'issue' : 'issues'), 'hint'));
+    const fit = button('Show all issues', () => map?.showAllIssues());
+    fit.disabled = !located.length;
+    tools.append(fit);
+    root.replaceChildren(title('GEOGRAPHIC VIEW', 'Live issue map',
+      'Select a marker to open its ticket. Nearby issues may share a marker.'), mapLegend(), tools);
+    if (!located.length) root.append(el('p', 'No registered issues with valid coordinates yet.', 'hint'));
+    if (unlocated) root.append(el('p', unlocated + ' tickets have no valid coordinates and cannot be mapped.', 'hint'));
+    root.append(container);
+    map = createIssueMap(container, reports, open);
+    const currentMap = map;
+    if (currentMap) requestAnimationFrame(() => currentMap.showAllIssues());
   }
+  window.addEventListener('storage', event => {
+    if ((event.key === CONFIG.storageKey || event.key === null) && !$('map-view').hidden) {
+      try { mapView(); } catch (error) { notice(error.message, true); }
+    }
+  });
   function detail(id) {
     const root = $('detail-view'), reports = storage.all(), r = reports.find(x => x.id === id);
     root.replaceChildren();
