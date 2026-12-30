@@ -5,11 +5,14 @@ import { $, notice } from './dom.js';
 
 export function initIntake(onSubmit, classify, isReady) {
   let canvas = null, map = null, marker = null, photoVersion = 0, blurPoint = null;
+  let locationChosen = false, locationRequest = 0;
+  window.civicLocation = null;
   const preview = $('preview');
   const photoData = () => canvas ? canvas.toDataURL('image/jpeg', 0.78) : '';
   window.civicPhotoData = photoData;
-  function setPosition(lat, lng) {
+  function setPosition(lat, lng, chosen = true) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+    if (chosen) locationChosen = true;
     $('lat').value = lat.toFixed(6); $('lng').value = lng.toFixed(6);
     if (marker) marker.setLatLng([lat, lng]);
   }
@@ -19,7 +22,7 @@ export function initIntake(onSubmit, classify, isReady) {
       $('intake-map').textContent = 'Map unavailable. Enter latitude and longitude below.';
       return;
     }
-    map = L.map('intake-map').setView(CONFIG.center, 13);
+    map = L.map('intake-map').setView([+$('lat').value, +$('lng').value], window.civicLocation ? 16 : 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19
@@ -35,7 +38,7 @@ export function initIntake(onSubmit, classify, isReady) {
     $('report-form').querySelector('[type="submit"]').disabled = false;
     document.dispatchEvent(new Event('photo-edited'));
   }
-  setPosition(...CONFIG.center);
+  setPosition(...CONFIG.center, false);
   $('lat').addEventListener('change', () => setPosition(+$('lat').value, +$('lng').value));
   $('lng').addEventListener('change', () => setPosition(+$('lat').value, +$('lng').value));
   $('photo').addEventListener('change', async () => {
@@ -95,15 +98,31 @@ export function initIntake(onSubmit, classify, isReady) {
     }
   });
   $('clear-photo').addEventListener('click', clearPhoto);
-  $('locate').addEventListener('click', () => {
-    if (!navigator.geolocation) { notice('Geolocation is unavailable. Select a point on the map or enter coordinates.', true); return; }
-    notice('Requesting location…');
+  function requestLocation(manual = false) {
+    const request = ++locationRequest;
+    if (manual) locationChosen = true;
+    if (!navigator.geolocation) {
+      if (manual) notice('Geolocation is unavailable. Select a point on the map or enter coordinates.', true);
+      return;
+    }
+    if (manual) notice('Requesting location…');
     navigator.geolocation.getCurrentPosition(p => {
-      setPosition(p.coords.latitude, p.coords.longitude);
-      if (map) map.setView([p.coords.latitude, p.coords.longitude], 16);
-      notice('Location updated.');
-    }, () => notice('Location was denied or unavailable. Select a point on the map or enter coordinates.', true), { timeout: 10000 });
-  });
+      if (request !== locationRequest) return;
+      const position = [p.coords.latitude, p.coords.longitude];
+      if (!Number.isFinite(position[0]) || !Number.isFinite(position[1]) || Math.abs(position[0]) > 90 || Math.abs(position[1]) > 180) return;
+      window.civicLocation = position;
+      window.dispatchEvent(new CustomEvent('civic-location-ready', { detail: position }));
+      if (manual || !locationChosen) {
+        setPosition(...position, manual);
+        if (map) map.setView(position, 16);
+      }
+      if (manual) notice('Location updated.');
+    }, () => {
+      if (request === locationRequest && manual) notice('Location was denied or unavailable. Select a point on the map or enter coordinates.', true);
+    }, { timeout: 10000, maximumAge: 300000 });
+  }
+  $('locate').addEventListener('click', () => requestLocation(true));
+  requestLocation();
   $('report-form').addEventListener('submit', async e => {
     e.preventDefault();
     const submit = $('report-form').querySelector('[type="submit"]');
@@ -123,10 +142,12 @@ export function initIntake(onSubmit, classify, isReady) {
       });
       if (!report.description) throw new Error('Enter a description.');
       if (await onSubmit(report)) {
-        $('report-form').reset(); clearPhoto(); setPosition(...CONFIG.center);
+        $('report-form').reset(); clearPhoto(); locationChosen = false;
+        const center = window.civicLocation || CONFIG.center;
+        setPosition(...center, false);
         $('classification').replaceChildren();
         $('description').dispatchEvent(new Event('input'));
-        if (map) map.setView(CONFIG.center, 13);
+        if (map) map.setView(center, window.civicLocation ? 16 : 13);
       }
     } catch (error) { notice(error.message, true); }
     finally { submit.disabled = false; }
