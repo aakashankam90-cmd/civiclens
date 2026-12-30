@@ -90,6 +90,9 @@ export function createViews(navigate) {
     if (!located.length) root.append(el('p', 'No registered issues with valid coordinates yet.', 'hint'));
     if (unlocated) root.append(el('p', unlocated + ' tickets have no valid coordinates and cannot be mapped.', 'hint'));
     root.append(container);
+    const key = $('map-feature-key').cloneNode(true);
+    key.removeAttribute('id');
+    root.append(key);
     map = createIssueMap(container, reports, open);
     const currentMap = map;
     if (currentMap) requestAnimationFrame(() => currentMap.showAllIssues());
