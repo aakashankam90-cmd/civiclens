@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { el, button } from './dom.js';
 import { slaState } from './domain.js';
-const COLORS = { Low: '#91c997', Medium: '#f1ce62', High: '#f5a05b', Critical: '#e77773' };
+const SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
 const GLYPHS = { Reported: '●', Triaged: 'T', Assigned: 'A', 'In Progress': '▶', Resolved: '✓' };
 export function createIssueMap(container, reports, open) {
   if (!window.L) {
@@ -15,13 +15,14 @@ export function createIssueMap(container, reports, open) {
   const bounds = [];
   reports.filter(r => !r.duplicateOf).forEach(r => {
     const shape = r.status === 'Resolved' ? 'square' : r.status === 'Reported' ? '' : 'diamond';
-    const pin = el('div', '', 'pin ' + shape), glyph = el('span', GLYPHS[r.status]);
-    pin.style.backgroundColor = COLORS[r.severity]; pin.append(glyph);
+    const severity = SEVERITIES.includes(r.severity) ? r.severity : 'Low';
+    const pin = el('div', '', 'pin ' + shape + ' severity-' + severity);
+    pin.append(el('span', GLYPHS[r.status] || '●'));
     const icon = L.divIcon({ html: pin.outerHTML, className: '', iconSize: [24,24], iconAnchor: [12,12] });
     const popup = el('div');
-    popup.append(el('strong', r.category + ' · ' + r.severity), el('p', r.status + ' · ' + slaState(r).label),
+    popup.append(el('strong', r.category + ' · ' + severity), el('p', r.status + ' · ' + slaState(r).label),
       button('View ticket', () => open(r.id)));
-    L.marker([r.lat, r.lng], { icon, title: r.category + ', ' + r.status }).addTo(map).bindPopup(popup);
+    L.marker([r.lat, r.lng], { icon, title: r.category + ', ' + severity + ' severity, ' + r.status }).addTo(map).bindPopup(popup);
     bounds.push([r.lat, r.lng]);
   });
   if (bounds.length && !window.civicLocation) map.fitBounds(bounds, { padding: [30,30], maxZoom: 15 });
@@ -34,9 +35,7 @@ export function createIssueMap(container, reports, open) {
 }
 export function mapLegend() {
   const legend = el('div', '', 'legend');
-  Object.entries(COLORS).forEach(([name, color]) => {
-    const badge = el('span', name, 'badge'); badge.style.backgroundColor = color; legend.append(badge);
-  });
+  SEVERITIES.forEach(name => legend.append(el('span', name, 'badge ' + name)));
   Object.entries(GLYPHS).forEach(([status, glyph]) => legend.append(el('span', glyph + ' ' + status, 'badge')));
   return legend;
 }
