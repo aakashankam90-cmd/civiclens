@@ -20,11 +20,11 @@ npm test
 
 ## Try the prototype
 
-1. Select **Load demo data** for 12 clearly labelled reports near the configured Mumbai centre.
+1. Sign in with a demo profile, then select **Load demo data** for 12 clearly labelled reports near the configured Mumbai centre.
 2. Use **Issue register**, filters, **Live map** and **Dashboard** to explore the data.
 3. Submit a description and choose a point on the map or enter coordinates. A photo is optional. Tap the preview to pixelate a face or plate. Keyboard users can focus the preview, move the point with arrow keys and press Space.
 4. Review the suggested category and severity. A nearby unresolved report of the same category triggers a duplicate choice.
-5. Open a ticket and switch to **Ward Coordinator** to assess it, mark it Triaged and then Assigned. Switch to **Field Department** to start work and resolve it with a note. Switch to **Citizen** to confirm or dispute the fix.
+5. Sign out and sign in as **Ward Coordinator** to assess a ticket, mark it Triaged and then Assigned. Sign in as **Field Department** to start work and resolve it with a note. Sign in as **Citizen** to confirm or dispute the fix. Coordinator and field workspaces show their relevant queues.
 6. Coordinators can merge open parent tickets and open linked reports to unmerge them. Reset deletes all CivicLens data in the current browser after confirmation.
 
 ## Classification and service rules
@@ -41,7 +41,7 @@ The normal path is Reported → Triaged → Assigned → In Progress → Resolve
 
 Edit `js/config.js` to change the centre, duplicate radius, storage key or model timeout. `js/storage.js` is the sole localStorage adapter. Reports include history and resized JPEG photos. EXIF date and GPS are read from supported JPEGs before canvas re-encoding strips metadata. EXIF is optional and unverified. The photo limit is 800 pixels on the longest side.
 
-The role switcher is for demonstration only. There is no authentication, server, synchronization or real dispatch. Private contact is absent from the map and public register and is displayed only in the coordinator ticket view. Anyone with access to the browser can switch roles or inspect local storage. Avoid entering real sensitive data. Storage quotas vary by browser. Map tiles are provided by OpenStreetMap and attributed on the map. Tile requests reveal the viewed area to the tile provider. CDN and model downloads need network access. If Leaflet fails, coordinate entry remains available.
+Demo profile sign-in is for interface exploration only. The selected profile is remembered in the current tab using session storage. There is no authentication, server, synchronization or real dispatch. Private contact is absent from the map and public register and is displayed only in the coordinator ticket view. Anyone with access to the browser can choose any profile or inspect local storage. Avoid entering real sensitive data. Storage quotas vary by browser. Map tiles are provided by OpenStreetMap and attributed on the map. Tile requests reveal the viewed area to the tile provider. CDN and model downloads need network access. If Leaflet fails, coordinate entry remains available.
 
 ## GitHub Pages
 

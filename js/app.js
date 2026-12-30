@@ -3,10 +3,10 @@ import { initClassification } from './classification-ui.js';
 import { storage } from './storage.js';
 import { findDuplicates, addDuplicate } from './domain.js';
 import { chooseDuplicate } from './duplicates-ui.js';
-import { notice } from './dom.js';
+import { notice, $, el, button } from './dom.js';
 import { createViews } from './views.js';
-import { $ } from './dom.js';
 import { makeDemo } from './demo.js';
+import { PROFILES, getProfile, signIn, signOut } from './profiles.js';
 
 let active = 'report', currentId = null;
 const views = createViews(navigate);
@@ -19,6 +19,7 @@ function navigate(view, id = null) {
   });
   notice();
   try {
+    if (view === 'home') views.home();
     if (view === 'list') views.list();
     if (view === 'map') views.mapView();
     if (view === 'dashboard') views.dashboard();
@@ -40,11 +41,24 @@ const intake = initIntake(async report => {
   notice(match ? 'Report linked to the existing ticket.' : 'Report saved locally.');
   return true;
 }, classification.suggest, classification.isReady);
-window.addEventListener('load', intake.initMap);
+window.addEventListener('load', () => { if (active === 'report' && getProfile()) intake.initMap(); });
 document.querySelectorAll('[data-view]').forEach(node => node.addEventListener('click', () => navigate(node.dataset.view)));
-$('role').addEventListener('change', () => {
-  if (active === 'detail') views.detail(currentId);
-  notice('Demo role changed to ' + $('role').value + '.');
+function showSession() {
+  const profile = getProfile();
+  document.querySelector('.nav').hidden = !profile;
+  $('session-info').hidden = !profile;
+  $('data-actions').hidden = !profile;
+  $('session-name').textContent = profile ? 'Demo · ' + profile.name : '';
+  navigate(profile ? 'home' : 'login');
+}
+PROFILES.forEach(profile => {
+  const card = el('article', '', 'card');
+  card.append(el('h2', profile.name), el('p', profile.description),
+    button('Sign in as ' + profile.name, () => { signIn(profile.id); showSession(); }, 'primary'));
+  $('profiles').append(card);
+});
+$('sign-out').addEventListener('click', () => {
+  signOut(); showSession(); notice('Signed out of the demo workspace.');
 });
 $('demo').addEventListener('click', () => {
   try {
@@ -59,3 +73,4 @@ $('reset').addEventListener('click', () => {
   try { storage.reset(); navigate('report'); notice('Local CivicLens data cleared.'); }
   catch (error) { notice(error.message, true); }
 });
+showSession();

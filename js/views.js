@@ -3,6 +3,7 @@ import { slaState, transition, citizenResponse, mergeReports, unmergeReport, sla
 import { storage } from './storage.js';
 import { $, el, button, notice } from './dom.js';
 import { createIssueMap, mapLegend } from './map.js';
+import { getProfile } from './profiles.js';
 
 function selectField(label, values, selected) {
   const wrap = el('label', label), input = el('select');
@@ -85,7 +86,7 @@ export function createViews(navigate) {
     const root = $('detail-view'), reports = storage.all(), r = reports.find(x => x.id === id);
     root.replaceChildren();
     if (!r) { root.append(el('p', 'Ticket not found.')); return; }
-    const role = $('role').value;
+    const role = getProfile()?.name;
     root.append(button('Back to register', () => navigate('list')),
       title('TICKET DETAILS', r.category + ' issue', 'Reference ' + r.id), badges(r), timeLabel(r));
     const panel = el('article', '', 'panel');
@@ -178,6 +179,26 @@ export function createViews(navigate) {
     STATUSES.forEach(s => breakdown.append(el('p', s + ' · ' + roots.filter(r => r.status === s).length)));
     root.append(breakdown);
   }
+  function home() {
+    const root = $('home-view'), role = getProfile()?.name;
+    const descriptions = {
+      Citizen: 'Report an issue and track the progress of neighbourhood tickets.',
+      'Ward Coordinator': 'Review incoming reports, assess severity and assign work.',
+      'Field Department': 'Start assigned work and record completed repairs.'
+    };
+    root.replaceChildren(title('DEMO WORKSPACE', role + ' workspace', descriptions[role]));
+    const actions = el('div', '', 'actions');
+    if (role === 'Citizen') actions.append(button('Report an issue', () => navigate('report'), 'primary'));
+    actions.append(button('Browse register', () => navigate('list')), button('View dashboard', () => navigate('dashboard')));
+    root.append(actions);
+    if (role === 'Citizen') return;
+    const statuses = role === 'Ward Coordinator' ? ['Reported', 'Triaged'] : ['Assigned', 'In Progress'];
+    const queue = storage.all().filter(r => !r.duplicateOf && statuses.includes(r.status));
+    root.append(el('h2', 'Your work queue'));
+    const cards = el('div', '', 'cards');
+    cards.append(...(queue.length ? queue.map(card) : [el('p', 'No tickets are waiting in this queue.', 'hint')]));
+    root.append(cards);
+  }
   function refreshTimes() {
     const nodes = document.querySelectorAll('[data-sla-id]');
     if (!nodes.length) return;
@@ -193,5 +214,5 @@ export function createViews(navigate) {
     } catch { /* Navigation reports storage errors. */ }
   }
   setInterval(refreshTimes, 30000);
-  return { list, mapView, detail, dashboard };
+  return { list, mapView, detail, dashboard, home };
 }
