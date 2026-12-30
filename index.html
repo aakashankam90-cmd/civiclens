@@ -10,7 +10,7 @@
   <script src="./js/theme.js?v=indigo-1"></script>
   <link rel="stylesheet" href="./landing.css?v=wine-1">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="importmap">{"imports":{"./js/map.js":"./js/map.js?v=map-2","./js/intake.js":"./js/intake.js?v=gps-2","./js/views.js":"./js/views.js?v=map-key-1","./js/gps-camera.js":"./js/gps-camera.js?v=gps-5","./js/photo.js":"./js/photo.js?v=gps-3","./js/config.js":"./js/config.js?v=hyderabad-1","./js/demo.js":"./js/demo.js?v=hyderabad-1","./js/storage.js":"./js/storage.js?v=hyderabad-1"}}</script>
+  <script type="importmap">{"imports":{"./js/map.js":"./js/map.js?v=map-2","./js/intake.js":"./js/intake.js?v=photo-check-2","./js/views.js":"./js/views.js?v=photo-check-2","./js/classifier.js":"./js/classifier.js?v=photo-check-2","./js/classification-ui.js":"./js/classification-ui.js?v=photo-check-2","./js/gps-camera.js":"./js/gps-camera.js?v=gps-5","./js/photo.js":"./js/photo.js?v=gps-3","./js/config.js":"./js/config.js?v=hyderabad-1","./js/demo.js":"./js/demo.js?v=hyderabad-1","./js/storage.js":"./js/storage.js?v=hyderabad-1"}}</script>
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
@@ -105,9 +105,10 @@
         <label>Issue photo <input id="photo" type="file" accept="image/*"></label>
         <div class="camera-actions"><button id="gps-camera" type="button" class="primary">Capture GPS photo</button></div>
         <p class="hint">Use the camera to capture a photo with a fresh GPS fix. Camera and location permission are requested when needed. Uploaded photos remain available as an alternative.</p>
-        <p class="hint">Optional. Photos are resized and metadata is removed. Tap the preview to blur faces or licence plates. With a keyboard, focus the preview, use arrow keys and press Space to blur.</p>
+        <p class="hint">Optional. Photos are checked for civic relevance when AI is available. Uncertain or unavailable checks are flagged for human review. Photos are resized and metadata is removed. Tap the preview to blur faces or licence plates. With a keyboard, focus the preview, use arrow keys and press Space to blur.</p>
         <canvas id="preview" hidden tabindex="0" aria-label="Photo preview. Use arrow keys to move the blur point and Space to blur."></canvas>
         <p id="metadata" class="hint"></p>
+        <button id="retry-photo-check" type="button" hidden>Retry photo check</button>
         <button id="clear-photo" type="button" hidden>Remove photo</button>
         <hr>
         <h2><span class="step">02</span> Location</h2>
