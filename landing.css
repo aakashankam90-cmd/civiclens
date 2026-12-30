@@ -114,3 +114,127 @@ body:has(#login-view:not([hidden])) main {
   .ticket-symbol { flex-basis: 28px; height: 28px; }
   .ticket-status { font-size: .62rem; }
 }
+
+/* Civic Teal design tokens */
+:root {
+  color-scheme: light;
+  --primary: #0F766E; --on-primary: #FFFFFF;
+  --accent: #F59E0B; --on-accent: #0F172A;
+  --background: #F8FAFC; --card: #FFFFFF; --text: #0F172A;
+  --muted-text: #475569; --border: #CBD5E1; --subtle: #F1F5F9;
+  --focus: #1D4ED8; --hero-start: color-mix(in srgb, var(--primary) 45%, var(--on-accent));
+  --hero-end: color-mix(in srgb, var(--primary) 60%, var(--on-accent));
+  --hero-text: #FFFFFF; --hero-muted: #E2E8F0;
+  --tint: color-mix(in srgb, var(--primary) 10%, var(--card));
+  --tint-text: #115E59; --button-hover: #115E59;
+  --shadow: color-mix(in srgb, var(--text) 12%, transparent);
+  --map-land: #E2E8F0; --map-block: #CBD5E1; --map-park: #99D5C7;
+  --map-water: #A5D8E8; --map-road: #FFFFFF; --map-line: #94A3B8;
+  --severity-low: #2563EB; --severity-medium: #FACC15;
+  --severity-high: #C2410C; --severity-critical: #991B1B;
+  --severity-light-text: #FFFFFF; --severity-dark-text: #0F172A; --pin-outline: #FFFFFF;
+  --danger-text: #991B1B; --danger-bg: #FEE2E2;
+  --ink: var(--text); --green: var(--primary); --line: var(--border);
+  --muted: var(--muted-text); --paper: var(--card);
+  --surface: var(--card); --canvas: var(--background); --line-soft: var(--border);
+  --text-strong: var(--text); --text-muted: var(--muted-text);
+  --brand-dark: var(--primary); --brand-soft: var(--tint);
+  --elevation: 0 4px 18px var(--shadow);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #2DD4BF; --on-primary: #0F172A;
+  --background: #0F172A; --card: #1E293B; --text: #F1F5F9;
+  --muted-text: #CBD5E1; --border: #475569; --subtle: #172337;
+  --focus: #7DD3FC; --tint-text: #99F6E4; --button-hover: #5EEAD4;
+  --danger-text: #FECACA; --danger-bg: #451A1A;
+  --map-land: #334155; --map-block: #475569; --map-park: #347E73;
+  --map-water: #236578; --map-road: #94A3B8; --map-line: #64748B;
+}
+:root, body { background: var(--background); color: var(--text); }
+body:has(.nav:not([hidden])), body:has(#login-view:not([hidden])) { background: var(--background); color: var(--text); }
+button, input, textarea, select, .view:not(.landing) input:not([type="checkbox"]), .view:not(.landing) textarea, .view:not(.landing) select {
+  background: var(--card); color: var(--text); border-color: var(--border);
+}
+button:hover, .nav button:hover { background: var(--tint); color: var(--tint-text); border-color: var(--border); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible,
+.landing-actions a:focus-visible, .landing-nav a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+button.primary, .primary, .view:not(.landing) button.primary, .role button, .landing-nav .nav-cta {
+  background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+}
+button.primary:hover, .primary:hover, .view:not(.landing) button.primary:hover, .role button:hover, .landing-nav .nav-cta:hover {
+  background: var(--button-hover); color: var(--on-primary); border-color: var(--button-hover);
+}
+.top, body:has(.nav:not([hidden])) .top, body:has(#login-view:not([hidden])) .top,
+.nav, .panel, .card, .view:not(.landing) .panel, .view:not(.landing) .card,
+.workflow-grid article, .landing-map, #list-view .filters, dialog { background: var(--card); color: var(--text); border-color: var(--border); }
+.brand-mark, body:has(.nav:not([hidden])) .brand-mark, body:has(#login-view:not([hidden])) .brand-mark {
+  background: var(--primary); color: var(--on-primary);
+}
+.brand small, .role, body:has(.nav:not([hidden])) .brand small, body:has(.nav:not([hidden])) .role,
+body:has(#login-view:not([hidden])) .brand small, .intro, .hint, .view:not(.landing) .intro,
+.view:not(.landing) .card p, #report-form .hint, .workflow-grid p, .landing-section-head p,
+.landing-profiles .card p, .map-heading small, .map-ticket small { color: var(--muted-text); }
+.nav button { color: var(--muted-text); }
+.nav button[aria-current] { background: var(--tint); color: var(--tint-text); border-color: var(--primary); }
+.eyebrow, .view:not(.landing) > .eyebrow, .view:not(.landing) > div:first-child > .eyebrow,
+.landing-section-head .eyebrow { color: var(--tint-text); }
+.view:not(.landing) h1, .landing-section-head h2, .workflow-grid h3, .landing-profiles .card h3,
+.map-heading, .map-ticket strong, .view:not(.landing) .card h3 { color: var(--text); }
+#report-form .step, .step, .workflow-number, .ticket-symbol, .ticket-status, .badge {
+  background: var(--tint); color: var(--tint-text);
+}
+#report-form .map, #map-view .map, .map { background: var(--subtle); border-color: var(--border); }
+.view:not(.landing) input:focus, .view:not(.landing) textarea:focus, .view:not(.landing) select:focus { border-color: var(--primary); }
+input[type="file"]::file-selector-button { background: var(--tint); color: var(--tint-text); }
+#notice:not(:empty), #dashboard-view .panel p { background: var(--tint); color: var(--text); border-color: var(--border); }
+#notice.error, .overdue { color: var(--danger-text); }
+#notice.error { background: var(--danger-bg); }
+#dashboard-view .metrics .card { border-top-color: var(--primary); }
+#dashboard-view .metric { color: var(--tint-text); }
+#home-view > div:first-child, .landing-hero {
+  background: linear-gradient(120deg, var(--hero-start), var(--hero-end));
+  color: var(--hero-text); border-color: var(--primary); box-shadow: 0 8px 24px var(--shadow);
+}
+#home-view > div:first-child h1, .landing-copy h1 { color: var(--hero-text); }
+#home-view > div:first-child .eyebrow, .landing-copy h1 em { color: var(--accent); }
+#home-view > div:first-child .intro, .landing-copy > p:not(.landing-note), .landing-note { color: var(--hero-muted); }
+.landing-hero::before { background-image: radial-gradient(var(--hero-text) 1px, transparent 1px); }
+.landing-kicker { background: transparent; border-color: var(--hero-muted); color: var(--hero-text); }
+.landing-kicker span, .map-heading i { background: var(--accent); box-shadow: none; }
+.landing-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.landing-primary:hover { background: color-mix(in srgb, var(--accent) 80%, var(--card)); }
+.landing-secondary { background: transparent; color: var(--hero-text); border-color: var(--hero-muted); }
+.landing-secondary:hover { background: var(--hero-start); }
+.landing-profiles, .landing-map, .workflow-grid article { border-color: var(--border); }
+.landing-profiles .card button { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.landing-profiles .card button:hover { background: var(--button-hover); }
+.map-art > rect:first-of-type { fill: var(--map-land); }
+.map-art [fill="#c8d9be"], .map-art [fill="#adc3a4"] { fill: var(--map-block); }
+.map-art [fill="#b3d1a1"], .map-art [fill="#82ad79"] { fill: var(--map-park); }
+.map-art [fill="#b5d4cf"] { fill: var(--map-water); }
+.map-art [stroke="#f8f5e9"] { stroke: var(--map-road); }
+.map-art [stroke="#cbdac6"], .map-art [stroke="#d1cbb7"], .map-art [stroke="#b6cbae"], .map-art [stroke="#98b390"], .map-art [stroke="#a4c5bd"] { stroke: var(--map-line); }
+.map-art [fill="#d98042"] { fill: var(--severity-high); }
+.map-art [fill="#2e6c56"] { fill: var(--severity-low); }
+.map-art [fill="#e1ad54"] { fill: var(--severity-medium); }
+.map-art [stroke="#fffdf4"] { stroke: var(--pin-outline); }
+.map-art [fill="#fffdf4"] { fill: var(--pin-outline); }
+.map-art [fill="#28483a"] { fill: var(--text); }
+.severity-Low, .badge.Low { background: var(--severity-low); color: var(--severity-light-text); }
+.severity-Medium, .badge.Medium { background: var(--severity-medium); color: var(--severity-dark-text); }
+.severity-High, .badge.High { background: var(--severity-high); color: var(--severity-light-text); }
+.severity-Critical, .badge.Critical { background: var(--severity-critical); color: var(--severity-light-text); }
+.pin { border: 2px solid var(--pin-outline); box-shadow: 0 1px 5px var(--shadow); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-bar a, .leaflet-control-attribution { background: var(--card); color: var(--text); }
+.leaflet-control-attribution a { color: var(--tint-text); }
+#theme-toggle { min-height: 42px; border: 1px solid var(--border); background: var(--card); color: var(--text); white-space: nowrap; }
+#theme-toggle:hover { background: var(--tint); color: var(--tint-text); }
+.top .role, .top .landing-nav { margin-left: auto; }
+@media (max-width: 700px) {
+  body:has(#login-view:not([hidden])) .top { flex-wrap: wrap; }
+  body:has(#login-view:not([hidden])) .landing-nav { order: 3; width: 100%; justify-content: flex-end; }
+  body:has(.nav:not([hidden])) .top { flex-wrap: wrap; }
+  .top .role { margin-left: auto; }
+  #theme-toggle { padding: .45rem .65rem; font-size: .82rem; }
+}
