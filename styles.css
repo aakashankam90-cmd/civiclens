@@ -1,17 +1,21 @@
 :root {
   color-scheme: light;
-  --primary: #4338CA;
-  --on-primary: #FFFFFF;
-  --accent: #FB7185;
-  --on-accent: #1E1B4B;
-  --background: #F8F7FF;
-  --card: #FFFFFF;
-  --text: #1E1B4B;
-  --muted: #475569;
-  --border: #C7D2FE;
-  --subtle: #EEF2FF;
-  --tint-text: #3730A3;
-  --focus: #4338CA;
+  --wine: #5B0F18;
+  --cream: #F8F1E7;
+  --black: #0B0B0B;
+  --white: #FFFFFF;
+  --primary: var(--wine);
+  --on-primary: var(--cream);
+  --accent: var(--cream);
+  --on-accent: var(--black);
+  --background: var(--cream);
+  --card: color-mix(in srgb, var(--cream) 60%, var(--white));
+  --text: var(--black);
+  --muted: color-mix(in srgb, var(--black) 72%, var(--cream));
+  --border: color-mix(in srgb, var(--wine) 23%, var(--cream));
+  --subtle: color-mix(in srgb, var(--wine) 7%, var(--cream));
+  --tint-text: var(--wine);
+  --focus: var(--wine);
   --danger: #991B1B;
   --danger-bg: #FEE2E2;
   --severity-low: #64748B;
@@ -23,29 +27,27 @@
   --status-assigned: #1D4ED8;
   --status-progress: #A21CAF;
   --status-resolved: #4338CA;
-  --white: #FFFFFF;
-  --dark-text: #1E1B4B;
-  --pin-outline: #FFFFFF;
-  --hero-start: color-mix(in srgb, var(--primary) 78%, var(--dark-text));
-  --hero-end: color-mix(in srgb, var(--primary) 36%, var(--dark-text));
-  --shadow: color-mix(in srgb, var(--text) 12%, transparent);
+  --dark-text: var(--black);
+  --pin-outline: var(--white);
+  --hero-text: var(--cream);
+  --hero-start: var(--wine);
+  --hero-end: color-mix(in srgb, var(--wine) 45%, var(--black));
+  --shadow: color-mix(in srgb, var(--black) 14%, transparent);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --primary: #A5B4FC;
-  --on-primary: #1E1B4B;
-  --background: #12102B;
-  --card: #1F1C3D;
-  --text: #EEF2FF;
-  --muted: #C7D2FE;
-  --border: #49436E;
-  --subtle: #29254C;
-  --tint-text: #C7D2FE;
-  --focus: #A5B4FC;
-  --hero-start: color-mix(in srgb, var(--primary) 22%, var(--dark-text));
-  --hero-end: color-mix(in srgb, var(--primary) 12%, var(--dark-text));
+  --primary: var(--cream);
+  --on-primary: var(--black);
+  --background: var(--black);
+  --card: color-mix(in srgb, var(--wine) 20%, var(--black));
+  --text: var(--cream);
+  --muted: color-mix(in srgb, var(--cream) 78%, var(--black));
+  --border: color-mix(in srgb, var(--cream) 26%, var(--black));
+  --subtle: color-mix(in srgb, var(--wine) 42%, var(--black));
+  --tint-text: var(--cream);
+  --focus: var(--cream);
   --danger: #FECACA;
-  --danger-bg: #451A2B;
+  --danger-bg: #451A1A;
 }
 * { box-sizing: border-box; }
 html { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; background: var(--background); color: var(--text); }
@@ -168,8 +170,8 @@ canvas { max-width: 100%; height: auto; border-radius: 10px; cursor: crosshair; 
   background: linear-gradient(120deg,var(--hero-start),var(--hero-end)); color: var(--white);
   border-radius: 20px; padding: clamp(1.4rem,3.5vw,2.7rem);
 }
-#home-view > div:first-child .eyebrow { color: var(--white); }
-#home-view > div:first-child .intro { color: var(--white); margin-bottom: 0; }
+#home-view > div:first-child .eyebrow { color: var(--hero-text); }
+#home-view > div:first-child .intro { color: var(--hero-text); margin-bottom: 0; }
 #detail-view > button { margin-bottom: 1rem; }
 #profiles .card { display: flex; flex-direction: column; align-items: flex-start; }
 #profiles .card button { margin-top: auto; }
