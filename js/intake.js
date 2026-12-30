@@ -2,10 +2,11 @@ import { CONFIG, makeReport } from './config.js';
 import { storage } from './storage.js';
 import { loadPhoto, blurAt } from './photo.js';
 import { $, notice } from './dom.js';
+import { initGpsCamera } from './gps-camera.js';
 
 export function initIntake(onSubmit, classify, isReady) {
   let canvas = null, map = null, marker = null, photoVersion = 0, blurPoint = null;
-  let locationChosen = false, locationRequest = 0;
+  let locationChosen = false, locationRequest = 0, photoCapture = null;
   window.civicLocation = null;
   const preview = $('preview');
   const photoData = () => canvas ? canvas.toDataURL('image/jpeg', 0.78) : '';
@@ -32,7 +33,7 @@ export function initIntake(onSubmit, classify, isReady) {
     map.on('click', e => setPosition(e.latlng.lat, e.latlng.lng));
   }
   function clearPhoto() {
-    photoVersion++; canvas = null; preview.hidden = true;
+    photoVersion++; canvas = null; photoCapture = null; preview.hidden = true;
     $('photo').value = ''; $('metadata').textContent = ''; $('clear-photo').hidden = true;
     $('classify').disabled = false;
     $('report-form').querySelector('[type="submit"]').disabled = false;
@@ -41,8 +42,9 @@ export function initIntake(onSubmit, classify, isReady) {
   setPosition(...CONFIG.center, false);
   $('lat').addEventListener('change', () => setPosition(+$('lat').value, +$('lng').value));
   $('lng').addEventListener('change', () => setPosition(+$('lat').value, +$('lng').value));
-  $('photo').addEventListener('change', async () => {
-    const file = $('photo').files[0], version = ++photoVersion;
+  async function preparePhoto(file, capture = null) {
+    const version = ++photoVersion;
+    photoCapture = capture;
     canvas = null; preview.hidden = true;
     if (!file) { clearPhoto(); return; }
     $('classify').disabled = true;
@@ -57,8 +59,10 @@ export function initIntake(onSubmit, classify, isReady) {
       preview.getContext('2d').drawImage(canvas, 0, 0);
       preview.hidden = false; $('clear-photo').hidden = false;
       const m = result.metadata;
-      $('metadata').textContent = m.date ? 'Photo date (unverified): ' + m.date : 'No usable photo date found.';
-      if (Number.isFinite(m.lat) && Number.isFinite(m.lng)) {
+      $('metadata').textContent = capture
+        ? 'GPS camera capture · ' + new Date(capture.capturedAt).toLocaleString() + ' · accuracy ±' + Math.round(capture.accuracyMeters) + ' m'
+        : m.date ? 'Photo date (unverified): ' + m.date : 'No usable photo date found.';
+      if (!capture && Number.isFinite(m.lat) && Number.isFinite(m.lng)) {
         setPosition(m.lat, m.lng);
         if (map) map.setView([m.lat, m.lng], 16);
         $('metadata').textContent += ' GPS location selected from photo.';
@@ -71,6 +75,18 @@ export function initIntake(onSubmit, classify, isReady) {
         $('report-form').querySelector('[type="submit"]').disabled = false;
       }
     }
+  }
+  $('photo').addEventListener('change', () => preparePhoto($('photo').files[0]));
+  initGpsCamera(async (file, capture) => {
+    $('photo').value = '';
+    ++locationRequest;
+    await preparePhoto(file, capture);
+    if (canvas && photoCapture === capture) {
+      setPosition(capture.lat, capture.lng);
+      if (map) map.setView([capture.lat, capture.lng], 16);
+      return true;
+    }
+    return false;
   });
   preview.addEventListener('click', e => {
     if (!canvas) return;
@@ -138,7 +154,8 @@ export function initIntake(onSubmit, classify, isReady) {
       const report = makeReport({
         ...result, lat: +$('lat').value, lng: +$('lng').value,
         description: $('description').value.trim(), ward: $('ward').value.trim(),
-        contact: $('contact').value.trim(), photoDataUrl: photoData()
+        contact: $('contact').value.trim(), photoDataUrl: photoData(),
+        photoCapture: canvas ? photoCapture : null
       });
       if (!report.description) throw new Error('Enter a description.');
       if (await onSubmit(report)) {

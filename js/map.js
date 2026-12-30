@@ -36,6 +36,9 @@ export function createIssueMap(container, reports, open) {
 export function mapLegend() {
   const legend = el('div', '', 'legend');
   SEVERITIES.forEach(name => legend.append(el('span', name, 'badge ' + name)));
-  Object.entries(GLYPHS).forEach(([status, glyph]) => legend.append(el('span', glyph + ' ' + status, 'badge')));
+  Object.entries(GLYPHS).forEach(([status, glyph]) => {
+    const label = status === 'Resolved' ? status : glyph + ' ' + status;
+    legend.append(el('span', label, 'badge status-' + status.replaceAll(' ', '-')));
+  });
   return legend;
 }

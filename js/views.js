@@ -17,7 +17,7 @@ function title(kicker, heading, description) {
 }
 function badges(r) {
   const box = el('div');
-  box.append(el('span', r.status, 'badge'), el('span', r.severity, 'badge ' + r.severity),
+  box.append(el('span', r.status, 'badge status-' + r.status.replaceAll(' ', '-')), el('span', r.severity, 'badge ' + r.severity),
     el('span', r.category, 'badge'));
   return box;
 }
@@ -97,6 +97,12 @@ export function createViews(navigate) {
       el('p', 'Classification · ' + r.classifierSource + ' · ' + Math.round(r.confidence*100) + '%'));
     if (r.confidence < 0.55 && !r.reviewed) panel.append(el('p', 'Needs human review', 'overdue'));
     if (role === 'Ward Coordinator' && r.contact) panel.append(el('p', 'Private contact · ' + r.contact));
+    if (r.photoCapture?.source === 'browser-camera-gps') {
+      const c = r.photoCapture;
+      panel.append(el('p', 'GPS camera capture · ' + date(c.capturedAt) +
+        ' · ' + c.lat.toFixed(6) + ', ' + c.lng.toFixed(6) +
+        ' · accuracy ±' + Math.round(c.accuracyMeters) + ' m', 'hint'));
+    }
     if (r.photoDataUrl) {
       const img = el('img', '', 'detail-photo'); img.src = r.photoDataUrl; img.alt = 'Submitted issue evidence'; panel.append(img);
     }
