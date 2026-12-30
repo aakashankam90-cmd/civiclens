@@ -1,5 +1,6 @@
 export const CONFIG = Object.freeze({
   center: [19.076, 72.8777],
+  demoCenter: [17.3850, 78.4867],
   duplicateRadiusMeters: 50,
   storageKey: 'civiclens.v1',
   modelTimeoutMs: 15000
