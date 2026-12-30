@@ -2,6 +2,7 @@ import { CONFIG } from './config.js';
 import { el, button } from './dom.js';
 import { slaState } from './domain.js';
 const COLORS = { Low: '#91c997', Medium: '#f1ce62', High: '#f5a05b', Critical: '#e77773' };
+const GLYPHS = { Reported: '●', Triaged: 'T', Assigned: 'A', 'In Progress': '▶', Resolved: '✓' };
 export function createIssueMap(container, reports, open) {
   if (!window.L) {
     container.replaceChildren(el('p', 'Map library unavailable. Check your connection. Coordinates remain available in ticket details.'));
@@ -14,7 +15,7 @@ export function createIssueMap(container, reports, open) {
   const bounds = [];
   reports.filter(r => !r.duplicateOf).forEach(r => {
     const shape = r.status === 'Resolved' ? 'square' : r.status === 'Reported' ? '' : 'diamond';
-    const pin = el('div', '', 'pin ' + shape), glyph = el('span', r.status === 'Resolved' ? '✓' : '•');
+    const pin = el('div', '', 'pin ' + shape), glyph = el('span', GLYPHS[r.status]);
     pin.style.backgroundColor = COLORS[r.severity]; pin.append(glyph);
     const icon = L.divIcon({ html: pin.outerHTML, className: '', iconSize: [24,24], iconAnchor: [12,12] });
     const popup = el('div');
@@ -31,6 +32,6 @@ export function mapLegend() {
   Object.entries(COLORS).forEach(([name, color]) => {
     const badge = el('span', name, 'badge'); badge.style.backgroundColor = color; legend.append(badge);
   });
-  legend.append(el('span', '● Reported · ◆ Active · ■ Resolved', 'badge'));
+  Object.entries(GLYPHS).forEach(([status, glyph]) => legend.append(el('span', glyph + ' ' + status, 'badge')));
   return legend;
 }

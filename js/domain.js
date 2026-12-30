@@ -1,4 +1,4 @@
-import { CONFIG, SLA_HOURS, SEVERITIES, DEPARTMENTS } from './config.js';
+import { CONFIG, SLA_HOURS, SEVERITIES, DEPARTMENTS, CATEGORIES } from './config.js';
 export function distanceMeters(a, b) {
   const rad = n => n * Math.PI / 180;
   const dLat = rad(b.lat-a.lat), dLng = rad(b.lng-a.lng);
@@ -27,7 +27,8 @@ export function slaDue(createdAt, severity) {
 }
 export function slaState(report, now = Date.now()) {
   if (report.status === 'Resolved') return { overdue: false, label: 'Closed' };
-  const minutes = Math.ceil((Date.parse(report.slaDueAt) - now)/60000);
+  const difference = Date.parse(report.slaDueAt) - now;
+  const minutes = Math.ceil(Math.abs(difference)/60000) * (difference < 0 ? -1 : 1);
   const abs = Math.abs(minutes), days = Math.floor(abs/1440), hours = Math.floor((abs%1440)/60);
   const duration = days ? days + 'd ' + hours + 'h' : hours ? hours + 'h ' + (abs%60) + 'm' : abs + 'm';
   return { overdue: minutes < 0, label: minutes < 0 ? 'Overdue ' + duration : duration + ' left' };
@@ -41,6 +42,10 @@ export function transition(report, next, role, options = {}, now = new Date().to
     if (!SEVERITIES.includes(options.severity) || !DEPARTMENTS.includes(options.department))
       throw new Error('Select a severity and department.');
     report.severity = options.severity; report.department = options.department;
+    if (options.category !== undefined) {
+      if (!CATEGORIES.includes(options.category)) throw new Error('Select a valid category.');
+      report.category = options.category; report.reviewed = true;
+    }
     report.slaDueAt = slaDue(report.createdAt, report.severity);
   }
   if (next === 'Resolved') {

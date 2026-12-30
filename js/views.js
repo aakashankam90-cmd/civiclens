@@ -22,7 +22,9 @@ function badges(r) {
 }
 function timeLabel(r) {
   const state = slaState(r);
-  return el('p', state.label, state.overdue ? 'overdue' : 'hint');
+  const node = el('p', state.label, state.overdue ? 'overdue' : 'hint');
+  node.dataset.slaId = r.id;
+  return node;
 }
 function date(value) { return new Date(value).toLocaleString(); }
 const DEFAULT_DEPT = { Pothole: 'Roads/PW', Garbage: 'Sanitation', Streetlight: 'Electrical', Drainage: 'Drainage/Water', Other: 'Roads/PW' };
@@ -92,7 +94,7 @@ export function createViews(navigate) {
       el('p', 'Department · ' + (r.department || 'Awaiting assignment')),
       el('p', 'Reports linked · ' + r.reportCount),
       el('p', 'Classification · ' + r.classifierSource + ' · ' + Math.round(r.confidence*100) + '%'));
-    if (r.confidence < 0.55) panel.append(el('p', 'Needs human review', 'overdue'));
+    if (r.confidence < 0.55 && !r.reviewed) panel.append(el('p', 'Needs human review', 'overdue'));
     if (role === 'Ward Coordinator' && r.contact) panel.append(el('p', 'Private contact · ' + r.contact));
     if (r.photoDataUrl) {
       const img = el('img', '', 'detail-photo'); img.src = r.photoDataUrl; img.alt = 'Submitted issue evidence'; panel.append(img);
@@ -111,13 +113,15 @@ export function createViews(navigate) {
       actions.append(button('Unmerge report', () => mutate(id, (item, all) => unmergeReport(all, item))));
     } else if (!r.duplicateOf) {
       if (role === 'Ward Coordinator' && r.status !== 'Resolved') {
+        const category = selectField('Category', CATEGORIES, r.category);
         const severity = selectField('Severity', SEVERITIES, r.severity);
         const department = selectField('Department', DEPARTMENTS, r.department || DEFAULT_DEPT[r.category]);
-        tools.append(severity.wrap, department.wrap);
-        const options = () => ({ severity: severity.input.value, department: department.input.value });
+        tools.append(category.wrap, severity.wrap, department.wrap);
+        const options = () => ({ category: category.input.value, severity: severity.input.value, department: department.input.value });
         actions.append(button('Save assessment', () => mutate(id, item => {
-          const o = options(); item.severity = o.severity; item.department = o.department;
-          item.slaDueAt = slaDue(item.createdAt, item.severity); historyEntry(item, 'Assessment updated', o.severity + ' · ' + o.department);
+          const o = options(); item.category = o.category; item.reviewed = true;
+          item.severity = o.severity; item.department = o.department;
+          item.slaDueAt = slaDue(item.createdAt, item.severity); historyEntry(item, 'Assessment updated', o.category + ' · ' + o.severity + ' · ' + o.department);
         })));
         const next = { Reported: 'Triaged', Triaged: 'Assigned' }[r.status];
         if (next) actions.append(button('Mark ' + next, () => mutate(id, item => transition(item, next, role, options())), 'primary'));
@@ -174,5 +178,20 @@ export function createViews(navigate) {
     STATUSES.forEach(s => breakdown.append(el('p', s + ' · ' + roots.filter(r => r.status === s).length)));
     root.append(breakdown);
   }
+  function refreshTimes() {
+    const nodes = document.querySelectorAll('[data-sla-id]');
+    if (!nodes.length) return;
+    try {
+      const reports = storage.all();
+      nodes.forEach(node => {
+        const report = reports.find(r => r.id === node.dataset.slaId);
+        if (!report) return;
+        const state = slaState(report);
+        node.textContent = state.label;
+        node.className = state.overdue ? 'overdue' : 'hint';
+      });
+    } catch { /* Navigation reports storage errors. */ }
+  }
+  setInterval(refreshTimes, 30000);
   return { list, mapView, detail, dashboard };
 }

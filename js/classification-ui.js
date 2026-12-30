@@ -24,7 +24,7 @@ export function initClassification() {
     current = { ...result };
     const category = select('Category (editable)', CATEGORIES, result.category);
     const severity = select('Severity (editable)', SEVERITIES, result.severity);
-    category.input.onchange = () => { current.category = category.input.value; };
+    category.input.onchange = () => { current.category = category.input.value; current.reviewed = true; };
     severity.input.onchange = () => { current.severity = severity.input.value; };
     box.replaceChildren(el('p', 'Suggestion · ' + result.classifierSource + ' · confidence ' + Math.round(result.confidence*100) + '%'));
     if (result.confidence < 0.55) box.append(el('p', 'Needs human review', 'overdue'));
@@ -35,5 +35,5 @@ export function initClassification() {
     try { await suggest(window.civicPhotoData?.() || ''); notice('Classification ready. Review the suggestion.'); }
     catch (e) { notice(e.message, true); }
   };
-  return { suggest, invalidate };
+  return { suggest, invalidate, isReady: () => current !== null };
 }

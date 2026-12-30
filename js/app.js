@@ -18,11 +18,13 @@ function navigate(view, id = null) {
     else node.removeAttribute('aria-current');
   });
   notice();
-  if (view === 'list') views.list();
-  if (view === 'map') views.mapView();
-  if (view === 'dashboard') views.dashboard();
-  if (view === 'detail') views.detail(id);
-  if (view === 'report') intake.initMap();
+  try {
+    if (view === 'list') views.list();
+    if (view === 'map') views.mapView();
+    if (view === 'dashboard') views.dashboard();
+    if (view === 'detail') views.detail(id);
+    if (view === 'report') intake.initMap();
+  } catch (error) { notice(error.message || 'Unable to load local data.', true); }
   window.scrollTo(0, 0);
 }
 
@@ -37,7 +39,7 @@ const intake = initIntake(async report => {
   navigate('detail', match ? match.id : report.id);
   notice(match ? 'Report linked to the existing ticket.' : 'Report saved locally.');
   return true;
-}, classification.suggest);
+}, classification.suggest, classification.isReady);
 window.addEventListener('load', intake.initMap);
 document.querySelectorAll('[data-view]').forEach(node => node.addEventListener('click', () => navigate(node.dataset.view)));
 $('role').addEventListener('change', () => {

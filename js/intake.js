@@ -3,8 +3,8 @@ import { storage } from './storage.js';
 import { loadPhoto, blurAt } from './photo.js';
 import { $, notice } from './dom.js';
 
-export function initIntake(onSubmit, classify) {
-  let canvas = null, map = null, marker = null, photoVersion = 0;
+export function initIntake(onSubmit, classify, isReady) {
+  let canvas = null, map = null, marker = null, photoVersion = 0, blurPoint = null;
   const preview = $('preview');
   const photoData = () => canvas ? canvas.toDataURL('image/jpeg', 0.78) : '';
   window.civicPhotoData = photoData;
@@ -15,7 +15,10 @@ export function initIntake(onSubmit, classify) {
   }
   function initMap() {
     if (map) { map.invalidateSize(); return; }
-    if (!window.L) return;
+    if (!window.L) {
+      $('intake-map').textContent = 'Map unavailable. Enter latitude and longitude below.';
+      return;
+    }
     map = L.map('intake-map').setView(CONFIG.center, 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -28,6 +31,8 @@ export function initIntake(onSubmit, classify) {
   function clearPhoto() {
     photoVersion++; canvas = null; preview.hidden = true;
     $('photo').value = ''; $('metadata').textContent = ''; $('clear-photo').hidden = true;
+    $('classify').disabled = false;
+    $('report-form').querySelector('[type="submit"]').disabled = false;
     document.dispatchEvent(new Event('photo-edited'));
   }
   setPosition(...CONFIG.center);
@@ -37,11 +42,14 @@ export function initIntake(onSubmit, classify) {
     const file = $('photo').files[0], version = ++photoVersion;
     canvas = null; preview.hidden = true;
     if (!file) { clearPhoto(); return; }
+    $('classify').disabled = true;
+    $('report-form').querySelector('[type="submit"]').disabled = true;
     $('metadata').textContent = 'Preparing photo…';
     try {
       const result = await loadPhoto(file);
       if (version !== photoVersion) return;
       canvas = result.canvas;
+      blurPoint = { x: canvas.width/2, y: canvas.height/2 };
       preview.width = canvas.width; preview.height = canvas.height;
       preview.getContext('2d').drawImage(canvas, 0, 0);
       preview.hidden = false; $('clear-photo').hidden = false;
@@ -52,7 +60,14 @@ export function initIntake(onSubmit, classify) {
         if (map) map.setView([m.lat, m.lng], 16);
         $('metadata').textContent += ' GPS location selected from photo.';
       }
-    } catch { clearPhoto(); notice('This image could not be opened. Try a JPEG or PNG.', true); }
+    } catch {
+      if (version === photoVersion) { clearPhoto(); notice('This image could not be opened. Try a JPEG or PNG.', true); }
+    } finally {
+      if (version === photoVersion) {
+        $('classify').disabled = false;
+        $('report-form').querySelector('[type="submit"]').disabled = false;
+      }
+    }
   });
   preview.addEventListener('click', e => {
     if (!canvas) return;
@@ -60,6 +75,24 @@ export function initIntake(onSubmit, classify) {
     blurAt(canvas, (e.clientX-r.left)*canvas.width/r.width, (e.clientY-r.top)*canvas.height/r.height);
     preview.getContext('2d').drawImage(canvas, 0, 0);
     document.dispatchEvent(new Event('photo-edited'));
+  });
+  preview.addEventListener('keydown', e => {
+    if (!canvas || !blurPoint) return;
+    const moves = { ArrowLeft: [-12,0], ArrowRight: [12,0], ArrowUp: [0,-12], ArrowDown: [0,12] };
+    if (moves[e.key]) {
+      e.preventDefault();
+      const [dx,dy] = moves[e.key];
+      blurPoint.x = Math.max(0, Math.min(canvas.width-1, blurPoint.x+dx));
+      blurPoint.y = Math.max(0, Math.min(canvas.height-1, blurPoint.y+dy));
+      const ctx = preview.getContext('2d');
+      ctx.drawImage(canvas, 0, 0); ctx.strokeStyle = '#e22'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(blurPoint.x, blurPoint.y, 14, 0, Math.PI*2); ctx.stroke();
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault(); blurAt(canvas, blurPoint.x, blurPoint.y);
+      preview.getContext('2d').drawImage(canvas, 0, 0);
+      document.dispatchEvent(new Event('photo-edited'));
+      notice('Blur applied at the selected point.');
+    }
   });
   $('clear-photo').addEventListener('click', clearPhoto);
   $('locate').addEventListener('click', () => {
@@ -77,7 +110,12 @@ export function initIntake(onSubmit, classify) {
     if (submit.disabled) return;
     submit.disabled = true;
     try {
+      const wasReady = isReady();
       const result = await classify(photoData());
+      if (!wasReady) {
+        notice('Review the suggested category and severity, then submit your report.');
+        return;
+      }
       const report = makeReport({
         ...result, lat: +$('lat').value, lng: +$('lng').value,
         description: $('description').value.trim(), ward: $('ward').value.trim(),

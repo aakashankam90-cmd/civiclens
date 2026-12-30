@@ -3,11 +3,13 @@ import { CONFIG } from './config.js';
 // The adapter is the only module that accesses localStorage.
 export const storage = {
   all() {
-    const raw = localStorage.getItem(CONFIG.storageKey);
-    if (!raw) return [];
-    const data = JSON.parse(raw);
-    if (!Array.isArray(data)) throw new Error('Stored reports could not be read.');
-    return data;
+    try {
+      const raw = localStorage.getItem(CONFIG.storageKey);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) throw new Error('Invalid data');
+      return data;
+    } catch { throw new Error('Local reports could not be read. Check browser storage settings.'); }
   },
   save(reports) {
     try {
